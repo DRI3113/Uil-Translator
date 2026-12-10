@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UIL Safety Translator & Team Playbook Hub</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #16a34a;
+      --yellow: #eab308;
+      --orange: #ea580c;
+      --red: #dc2626;
+      --black: #090d16;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container { max-width: 820px; width: 100%; }
+
+    /* Header & Mode Switcher */
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      color: var(--accent);
+    }
+    header p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .mode-bar {
+      display: inline-flex;
+      background: var(--card);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      gap: 6px;
+    }
+    .mode-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    /* Panels & Grids */
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 620px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    textarea { resize: vertical; min-height: 72px; }
+
+    .slider-wrap {
+      grid-column: 1 / -1;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .wbgt-readout {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    input[type="range"] { width: 100%; cursor: pointer; }
+
+    .hazards {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .checkbox-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-full { width: 100%; margin-top: 14px; }
+    .btn-secondary { background: var(--card-light); color: var(--text); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-danger { background: #991b1b; color: #fecaca; padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Flag Banner & Rules */
+    .flag-banner {
+      padding: 15px 18px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .flag-green { background: var(--green); color: #fff; }
+    .flag-yellow { background: var(--yellow); color: #0f172a; }
+    .flag-orange { background: var(--orange); color: #fff; }
+    .flag-red { background: var(--red); color: #fff; }
+    .flag-black { background: var(--black); color: #f87171; border: 2px solid #ef4444; }
+    .flag-title { font-size: 1.25rem; font-weight: 800; margin: 0; }
+    .flag-badge {
+      background: rgba(0,0,0,0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .rule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 620px) { .rule-grid { grid-template-columns: 1fr; } }
+    .rule-box {
+      background: var(--bg);
+      padding: 11px 13px;
+      border-radius: 9px;
+      border-left: 4px solid var(--accent);
+    }
+    .rule-box h4 {
+      margin: 0 0 4px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .rule-box p { margin: 0; font-size: 0.92rem; font-weight: 600; line-height: 1.35; }
+
+    .alert-box {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    /* Play Designer Canvas */
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .tool-btn {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tool-btn.active-tool {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+    }
+    canvas {
+      width: 100%;
+      height: 260px;
+      background: #14532d;
+      border: 2px solid #22c55e;
+      border-radius: 10px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Play Cards & Comms */
+    .play-card {
+      background: var(--bg);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .play-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .play-card h4 { margin: 0; font-size: 1.05rem; color: #f8fafc; }
+    .play-tag {
+      font-size: 0.75rem;
+      background: var(--card-light);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .play-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      background: #14532d;
+      border-radius: 8px;
+      margin: 8px 0;
+      border: 1px solid #22c55e;
+    }
+    .weather-impact-note {
+      font-size: 0.85rem;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.12);
+      border-left: 3px solid var(--accent);
+      margin-top: 8px;
+      color: #e0f2fe;
+    }
+    .broadcast-box {
+      background: linear-gradient(135deg, #1e3a8a, #1e293b);
+      border: 1px solid #3b82f6;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .share-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .hidden { display: none !important; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>UIL Safety Translator & Playbook Hub</h1>
+      <p>2026–2027 Texas UIL Weather Rules + Coach-to-Student Play Study & Comms</p>
+      <div class="mode-bar">
+        <button class="mode-btn active" id="btnCoachMode" onclick="setMode('coach')">📋 Coach Mode</button>
+        <button class="mode-btn" id="btnStudentMode" onclick="setMode('student')">🎓 Student Study Mode</button>
+      </div>
+    </header>
+
+    <!-- COACH CONTROLS: UIL WEATHER INPUTS -->
+    <div class="panel coach-only" id="coachWeatherInputs">
+      <div class="panel-title">
+        <span>1. Field Conditions & UIL Rule Translator</span>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="zone">UIL Geographic Zone</label>
+          <select id="zone" onchange="translateRules()">
+            <option value="class2" selected>Class 2 (El Paso / West & North TX)</option>
+            <option value="class3">Class 3 (Central / East / South TX)</option>
+          </select>
+        </div>
+        <div>
+          <label for="activity">Program / Activity</label>
+          <select id="activity" onchange="translateRules()">
+            <option value="football">Football</option>
+            <option value="band">Marching Band</option>
+            <option value="soccer">Soccer / Field Hockey</option>
+            <option value="xc">Cross Country / Track</option>
+            <option value="pe">Outdoor PE / Recess</option>
+          </select>
+        </div>
+        <div class="slider-wrap">
+          <div class="slider-header">
+            <label for="wbgt" style="margin:0;">Current Wet Bulb Globe Temp (WBGT)</label>
+            <span class="wbgt-readout" id="wbgtVal">83.0°F</span>
+          </div>
+          <input type="range" id="wbgt" min="65" max="95" step="0.1" value="83.0" oninput="handleSlider()" />
+        </div>
+        <div class="hazards">
+          <label class="checkbox-pill">
+            <input type="checkbox" id="hazLightning" onchange="translateRules()" /> ⚡ Lightning (&lt;10 mi)
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="hazDust" onchange="translateRules()" /> 🌪️ El Paso Dust / Wind (25+ mph)
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="hazCold" onchange="translateRules()" /> 🥶 Wind Chill (&lt;32°F)
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE UIL SAFETY STATUS (VISIBLE IN BOTH MODES) -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Today's Official UIL Field Status</span>
+        <span style="font-size:0.8rem; color:var(--muted);" id="statusContext">Class 2 • Football</span>
+      </div>
+      <div id="hazardAlerts"></div>
+      <div id="flagBanner" class="flag-banner flag-yellow">
+        <div>
+          <h2 class="flag-title" id="flagTitle">YELLOW FLAG — Modified Practice</h2>
+          <div style="font-size:0.84rem; opacity:0.92;" id="flagSub">Class 2 Threshold: 79.7°F – 84.6°F</div>
+        </div>
+        <span class="flag-badge" id="coolingBadge">COOLING ZONE MANDATORY</span>
+      </div>
+      <div class="rule-grid">
+        <div class="rule-box">
+          <h4>Max Practice Time</h4>
+          <p id="ruleTime">Normal duration (Use discretion for intense drills)</p>
+        </div>
+        <div class="rule-box">
+          <h4>Water & Rest Breaks</h4>
+          <p id="ruleRest">At least 3 breaks/hour (min. 4 minutes each)</p>
+        </div>
+        <div class="rule-box">
+          <h4>Gear & Drill Rules</h4>
+          <p id="ruleEquip">Full gear allowed; watch non-acclimatized students</p>
+        </div>
+        <div class="rule-box">
+          <h4>Rapid Cooling Zone</h4>
+          <p id="ruleCooling">MANDATORY ON-SITE: Cold-water immersion tub or ice tarp</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- COACH MODE: PLAY DESIGNER & COMMUNICATION BROADCAST -->
+    <div class="panel coach-only" id="coachPlayCreator">
+      <div class="panel-title">
+        <span>2. Create Play & Send to Students</span>
+      </div>
+
+      <div class="grid" style="margin-bottom:12px;">
+        <div>
+          <label for="playName">Play / Drill Name</label>
+          <input type="text" id="playName" placeholder="e.g., Trips Right Slant or Halftime Set 4" />
+        </div>
+        <div>
+          <label for="playCategory">Category / Intensity</label>
+          <select id="playCategory">
+            <option value="High-Tempo / Full Sprint">High-Tempo / Full Sprint</option>
+            <option value="Walkthrough / Mental Reps">Walkthrough / Mental Reps</option>
+            <option value="Formation / Set Piece">Formation / Set Piece</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Interactive Play Diagram (Tap to place players, drag to draw routes)</label>
+      <div class="canvas-toolbar">
+        <button type="button" class="tool-btn active-tool" id="toolRoute" onclick="setTool('route')">✏️ Draw Route</button>
+        <button type="button" class="tool-btn" id="toolO" onclick="setTool('O')">🔵 Place Offense (O)</button>
+        <button type="button" class="tool-btn" id="toolX" onclick="setTool('X')">🔴 Place Defense (X)</button>
+        <button type="button" class="tool-btn" onclick="clearCanvas()">🗑️ Clear Field</button>
+      </div>
+      <canvas id="playCanvas" width="760" height="260"></canvas>
+
+      <div style="margin-top:12px;">
+        <label for="playNotes">Study Instructions & Key Assignments</label>
+        <textarea id="playNotes" placeholder="Write what each position needs to memorize before practice..."></textarea>
+      </div>
+
+      <button class="btn btn-full" onclick="addPlay()">➕ Add Play to Team Playbook</button>
+
+      <hr style="border:0; border-top:1px solid #334155; margin:20px 0;" />
+
+      <div class="panel-title">
+        <span>3. Coach Broadcast & Share Link</span>
+      </div>
+      <label for="coachMessage">Message / Practice Update for Students</label>
+      <textarea id="coachMessage" placeholder="e.g., Orange Flag today—bring shorts and water jugs. Study Trips Right Slant before 4 PM!"></textarea>
+
+      <div class="share-bar">
+        <button class="btn btn-green" style="flex:1;" onclick="publishAndCopyLink()">🔗 Generate & Copy Student Link</button>
+        <button class="btn btn-secondary" onclick="previewStudentMode()">👀 Preview Student View</button>
+      </div>
+      <div id="shareFeedback" style="font-size:0.85rem; color:#4ade80; margin-top:8px;"></div>
+    </div>
+
+    <!-- STUDENT & COACH PLAYBOOK FEED -->
+    <div class="panel">
+      <div class="panel-title">
+        <span id="playbookHeading">Team Playbook & Coach Comms</span>
+        <span class="play-tag" id="playCountBadge">2 Plays Ready</span>
+      </div>
+
+      <div class="broadcast-box">
+        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; color:#93c5fd; font-weight:700; margin-bottom:4px;">
+          📣 Coach's Latest Announcement
+        </div>
+        <div id="displayCoachMessage" style="font-size:0.98rem; line-height:1.45;">
+          Welcome to the Team Hub! Review the plays below before practice and check today's UIL flag status above.
+        </div>
+      </div>
+
+      <div id="playsContainer"></div>
+    </div>
+
+    <footer>
+      Student AI Project Prototype • Built with AI assistance using 2026–2027 Texas UIL Heat Stress & Participation rules.
+    </footer>
+  </div>
+
+  <script>
+    let currentMode = "coach";
+    let currentTool = "route";
+    let isDrawing = false;
+    let currentUILFlag = "YELLOW";
+
+    const canvas = document.getElementById("playCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Default starter plays so Student Mode is immediately useful for demos
+    let playbookData = {
+      zone: "class2",
+      activity: "football",
+      wbgt: 83.0,
+      hazards: { lightning: false, dust: false, cold: false },
+      message: "Welcome to the Team Hub! Study these plays before practice and check today's UIL flag status above.",
+      plays: [
+        {
+          id: 1,
+          name: "Trips Right Quick Slant",
+          category: "High-Tempo / Full Sprint",
+          notes: "Outside receiver runs a 3-step slant. Slot receiver clears the flat. QB delivers on 3-step drop.",
+          diagram: ""
+        },
+        {
+          id: 2,
+          name: "Red Zone Mesh Concept",
+          category: "Walkthrough / Mental Reps",
+          notes: "Two inside receivers cross at 5 yards—rub defender without fouling. Read high-to-low.",
+          diagram: ""
+        }
+      ]
+    };
+
+    // Draw clean field markings
+    function drawFieldLines() {
+      ctx.fillStyle = "#14532d";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 2;
+      for (let x = 76; x < canvas.width; x += 76) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      // Line of scrimmage
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(canvas.width / 2, 0);
+      ctx.lineTo(canvas.width / 2, canvas.height);
+      ctx.stroke();
+    }
+
+    function clearCanvas() {
+      drawFieldLines();
+    }
+
+    function setTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll(".tool-btn").forEach(b => b.classList.remove("active-tool"));
+      document.getElementById("tool" + tool.charAt(0).toUpperCase() + tool.slice(1)).classList.add("active-tool");
+    }
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const pos = getCanvasCoords(e);
+      if (currentTool === "route") {
+        isDrawing = true;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      } else {
+        // Draw player marker (O or X)
+        ctx.fillStyle = currentTool === "O" ? "#38bdf8" : "#ef4444";
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(currentTool, pos.x, pos.y);
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isDrawing || currentTool !== "route") return;
+      const pos = getCanvasCoords(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener("pointerup", () => { isDrawing = false; });
+    canvas.addEventListener("pointerleave", () => { isDrawing = false; });
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("btnCoachMode").classList.toggle("active", mode === "coach");
+      document.getElementById("btnStudentMode").classList.toggle("active", mode === "student");
+
+      document.querySelectorAll(".coach-only").forEach(el => {
+        el.classList.toggle("hidden", mode === "student");
+      });
+
+      document.getElementById("playbookHeading").textContent =
+        mode === "student" ? "🎓 Student Study Playbook & Coach Updates" : "Team Playbook & Coach Comms";
+      renderPlays();
+    }
+
+    function previewStudentMode() {
+      playbookData.message = document.getElementById("coachMessage").value.trim() || playbookData.message;
+      document.getElementById("displayCoachMessage").textContent = playbookData.message;
+      setMode("student");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleSlider() {
+      const val = parseFloat(document.getElementById("wbgt").value);
+      document.getElementById("wbgtVal").textContent = val.toFixed(1) + "°F";
+      translateRules();
+    }
+
+    function translateRules() {
+      const zone = document.getElementById("zone").value;
+      const activity = document.getElementById("activity").value;
+      const wbgt = parseFloat(document.getElementById("wbgt").value);
+      const lightning = document.getElementById("hazLightning").checked;
+      const dust = document.getElementById("hazDust").checked;
+      const cold = document.getElementById("hazCold").checked;
+
+      playbookData.zone = zone;
+      playbookData.activity = activity;
+      playbookData.wbgt = wbgt;
+      playbookData.hazards = { lightning, dust, cold };
+
+      const zoneName = zone === "class2" ? "Class 2 (El Paso)" : "Class 3";
+      const actLabel = document.getElementById("activity").options[document.getElementById("activity").selectedIndex].text;
+      document.getElementById("statusContext").textContent = `${zoneName} • ${actLabel} • ${wbgt.toFixed(1)}°F WBGT`;
+
+      const limits = zone === "class2"
+        ? { green: 79.7, yellow: 84.6, orange: 87.6, red: 89.7 }
+        : { green: 82.0, yellow: 86.9, orange: 90.0, red: 92.0 };
+
+      const banner = document.getElementById("flagBanner");
+      const title = document.getElementById("flagTitle");
+      const sub = document.getElementById("flagSub");
+      const coolingBadge = document.getElementById("coolingBadge");
+      const ruleTime = document.getElementById("ruleTime");
+      const ruleRest = document.getElementById("ruleRest");
+      const ruleEquip = document.getElementById("ruleEquip");
+      const ruleCooling = document.getElementById("ruleCooling");
+      const hazardAlerts = document.getElementById("hazardAlerts");
+
+      let alertHTML = "";
+      if (lightning) {
+        alertHTML += `<div class="alert-box"><strong>⚡ LIGHTNING OVERRIDE:</strong> Move indoors immediately for at least 30 minutes after the last flash/thunder.</div>`;
+      }
+      if (dust) {
+        alertHTML += `<div class="alert-box"><strong>🌪️ DUST / HIGH WIND ALERT:</strong> Asthma-sensitive students move indoors; reduce high-speed cardio drills.</div>`;
+      }
+      if (cold) {
+        alertHTML += `<div class="alert-box"><strong>🥶 COLD WEATHER ALERT:</strong> Wind chill under 32°F. Layered thermal gear required.</div>`;
+      }
+      hazardAlerts.innerHTML = alertHTML;
+
+      banner.className = "flag-banner";
+      if (wbgt < limits.green) {
+        currentUILFlag = "GREEN";
+        banner.classList.add("flag-green");
+        title.textContent = "GREEN FLAG — Normal Practice";
+        sub.textContent = `${zoneName}: Under ${limits.green}°F`;
+        coolingBadge.textContent = "STANDARD HYDRATION";
+        ruleTime.textContent = "No UIL heat time limit";
+        ruleRest.textContent = "At least 3 breaks/hour (min. 3 min each)";
+        ruleEquip.textContent = "Full gear & normal conditioning allowed";
+        ruleCooling.textContent = "Unlimited cool water required on-site";
+      } else if (wbgt <= limits.yellow) {
+        currentUILFlag = "YELLOW";
+        banner.classList.add("flag-yellow");
+        title.textContent = "YELLOW FLAG — Use Discretion";
+        sub.textContent = `${zoneName}: ${limits.green}°F – ${limits.yellow}°F`;
+        coolingBadge.textContent = "COOLING ZONE MANDATORY";
+        ruleTime.textContent = "Normal duration (Use discretion for intense drills)";
+        ruleRest.textContent = "At least 3 breaks/hour (min. 4 min each)";
+        ruleEquip.textContent = "Full gear allowed; watch non-acclimatized students closely";
+        ruleCooling.textContent = "MANDATORY ON-SITE: Cold-water immersion tub or ice tarp";
+      } else if (wbgt <= limits.orange) {
+        currentUILFlag = "ORANGE";
+        banner.classList.add("flag-orange");
+        title.textContent = "ORANGE FLAG — Restricted Practice";
+        sub.textContent = `${zoneName}: ${(limits.yellow + 0.1).toFixed(1)}°F – ${limits.orange}°F`;
+        coolingBadge.textContent = "2-HR MAX + COOLING ZONE";
+        ruleTime.textContent = "MAXIMUM 2 HOURS outdoor practice";
+        ruleRest.textContent = "At least 4 breaks/hour (min. 4 min each)";
+        ruleEquip.textContent = activity === "football" || activity === "soccer"
+          ? "Helmet, shoulder pads, and shorts ONLY"
+          : "Lightest breathable gear only; cut heavy conditioning";
+        ruleCooling.textContent = "MANDATORY ON-SITE: Cold-water immersion tub or ice tarp";
+      } else if (wbgt <= limits.red) {
+        currentUILFlag = "RED";
+        banner.classList.add("flag-red");
+        title.textContent = "RED FLAG — Severe Heat Warning";
+        sub.textContent = `${zoneName}: ${(limits.orange + 0.1).toFixed(1)}°F – ${limits.red}°F`;
+        coolingBadge.textContent = "1-HR MAX • NO PADS";
+        ruleTime.textContent = "MAXIMUM 1 HOUR outdoor practice";
+        ruleRest.textContent = "20 MINUTES of total rest inside the hour";
+        ruleEquip.textContent = "NO protective gear (no helmets/pads) & NO conditioning";
+        ruleCooling.textContent = "MANDATORY ON-SITE: Cold-water immersion tub or ice tarp";
+      } else {
+        currentUILFlag = "BLACK";
+        banner.classList.add("flag-black");
+        title.textContent = "BLACK FLAG — ALL OUTDOOR ACTIVITY CANCELED";
+        sub.textContent = `${zoneName}: ${(limits.red + 0.1).toFixed(1)}°F or higher`;
+        coolingBadge.textContent = "MOVE INDOORS";
+        ruleTime.textContent = "0 MINUTES — All outdoor workouts/games suspended";
+        ruleRest.textContent = "Move indoors to air-conditioned classroom/gym";
+        ruleEquip.textContent = "No outdoor gear; film/walkthrough indoors only";
+        ruleCooling.textContent = "Monitor students in AC / cooling station";
+      }
+      renderPlays();
+    }
+
+    function addPlay() {
+      const name = document.getElementById("playName").value.trim();
+      const category = document.getElementById("playCategory").value;
+      const notes = document.getElementById("playNotes").value.trim();
+
+      if (!name) {
+        alert("Please enter a Play or Drill Name first.");
+        return;
+      }
+
+      const diagramData = canvas.toDataURL("image/png");
+      playbookData.plays.unshift({
+        id: Date.now(),
+        name,
+        category,
+        notes: notes || "Review formation and spacing before practice.",
+        diagram: diagramData
+      });
+
+      document.getElementById("playName").value = "";
+      document.getElementById("playNotes").value = "";
+      clearCanvas();
+      renderPlays();
+    }
+
+    function deletePlay(id) {
+      playbookData.plays = playbookData.plays.filter(p => p.id !== id);
+      renderPlays();
+    }
+
+    function getWeatherPlayTip(category) {
+      if (currentUILFlag === "BLACK") {
+        return "⛔ BLACK FLAG ADJUSTMENT: Outdoor practice canceled—study this play indoors on film/whiteboard only.";
+      }
+      if (currentUILFlag === "RED" && category.includes("High-Tempo")) {
+        return "🚨 RED FLAG ADJUSTMENT: Convert this high-tempo play into a slow walkthrough with NO pads or sprints.";
+      }
+      if (currentUILFlag === "ORANGE" && category.includes("High-Tempo")) {
+        return "⚠️ ORANGE FLAG ADJUSTMENT: Cap total practice at 2 hours and take 4 water breaks per hour while running this.";
+      }
+      return "✅ UIL STATUS CLEAR: Safe to run as designed with standard hydration breaks.";
+    }
+
+    function renderPlays() {
+      const container = document.getElementById("playsContainer");
+      document.getElementById("playCountBadge").textContent = `${playbookData.plays.length} Play${playbookData.plays.length === 1 ? "" : "s"}`;
+
+      if (playbookData.plays.length === 0) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:0.9rem;">No plays added yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = playbookData.plays.map(play => `
+        <div class="play-card">
+          <div class="play-card-header">
+            <h4>${play.name}</h4>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="play-tag">${play.category}</span>
+              ${currentMode === "coach" ? `<button class="btn btn-danger" onclick="deletePlay(${play.id})">Delete</button>` : ""}
+            </div>
+          </div>
+          ${play.diagram ? `<img class="play-img" src="${play.diagram}" alt="Play diagram" />` : ""}
+          <p style="margin:6px 0; font-size:0.94rem; line-height:1.45; color:#e2e8f0;">${play.notes}</p>
+          <div class="weather-impact-note">${getWeatherPlayTip(play.category)}</div>
+        </div>
+      `).join("");
+    }
+
+    // Encode plays + weather + coach message into a shareable URL hash
+    function publishAndCopyLink() {
+      const msg = document.getElementById("coachMessage").value.trim();
+      if (msg) {
+        playbookData.message = msg;
+        document.getElementById("displayCoachMessage").textContent = msg;
+      }
+
+      // Strip heavy canvas images if link gets huge, or keep lightweight payload
+      const sharePayload = {
+        ...playbookData,
+        plays: playbookData.plays.map(p => ({ ...p, diagram: "" })) // keeps link clean & short for texting
+      };
+
+      const encoded = btoa(encodeURIComponent(JSON.stringify(sharePayload)));
+      const shareUrl = `${window.location.origin}${window.location.pathname}#student=${encoded}`;
+
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        document.getElementById("shareFeedback").textContent =
+          "✅ Student Link copied! Paste it into your team chat or Google Classroom—when students open it, it launches straight into Student Study Mode with your plays and message.";
+      }).catch(() => {
+        prompt("Copy this link and send it to your students:", shareUrl);
+      });
+    }
+
+    // Check if opened from a Coach's shared link
+    function loadFromSharedLink() {
+      const hash = window.location.hash;
+      if (hash.startsWith("#student=")) {
+        try {
+          const encoded = hash.replace("#student=", "");
+          const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+          playbookData = decoded;
+
+          document.getElementById("zone").value = playbookData.zone || "class2";
+          document.getElementById("activity").value = playbookData.activity || "football";
+          document.getElementById("wbgt").value = playbookData.wbgt || 83.0;
+          document.getElementById("wbgtVal").textContent = parseFloat(playbookData.wbgt).toFixed(1) + "°F";
+          document.getElementById("hazLightning").checked = !!playbookData.hazards?.lightning;
+          document.getElementById("hazDust").checked = !!playbookData.hazards?.dust;
+          document.getElementById("hazCold").checked = !!playbookData.hazards?.cold;
+          document.getElementById("displayCoachMessage").textContent = playbookData.message;
+
+          translateRules();
+          setMode("student");
+        } catch (err) {
+          console.error("Could not parse shared playbook link", err);
+        }
+      }
+    }
+
+    // Init
+    drawFieldLines();
+    translateRules();
+    loadFromSharedLink();
+  </script>
+</body>
+</html>
